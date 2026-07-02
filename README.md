@@ -13,7 +13,20 @@ docker build -t plant-analyzer .
 docker run -p 5000:5000 plant-analyzer
 ```
 
-The backend [plantera-api](https://github.com/Lime0x00/plantera-api) connects to this service at `http://localhost:5000/v1` by default.
+### Docker (with plantera-api on shared network)
+
+```bash
+# 1. Build
+docker build -t plant-analyzer .
+
+# 2. Create shared network (if not exists)
+docker network create plantera-net
+
+# 3. Run on the network so plantera-api can reach it by name
+docker run --network plantera-net --name plant-analyzer -p 5000:5000 plant-analyzer
+```
+
+The backend [plantera-api](https://github.com/Lime0x00/plantera-api) connects to this service at `http://plant-analyzer:5000/v1` when both are on `plantera-net`.
 
 ---
 
