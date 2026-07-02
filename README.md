@@ -13,7 +13,7 @@ docker build -t plant-analyzer .
 docker run -p 5000:5000 plant-analyzer
 ```
 
-> The full stack (with backend, Redis, RabbitMQ, PostgreSQL) is available via Docker Compose in the [DEPI-Project](https://github.com/EssaMohy/DEPI-Project) parent repository.
+The backend [plantera-api](https://github.com/Lime0x00/plantera-api) connects to this service at `http://localhost:5000/v1` by default.
 
 ---
 
