@@ -1,0 +1,692 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Plantera ML Service",
+    "description": "Microservice for plant classification and object detection using YOLO models.",
+    "version": "1.0.0",
+    "x-apidog-doc-sections": [
+      {
+        "name": "Overview",
+        "content": "Plantera ML Service provides AI-powered plant species classification and disease detection.\n\n### Endpoints\n- **GET /v1** — Welcome\n- **GET /v1/health** — Health check\n- **POST /v1/classify** — Upload image for classification\n- **POST /v1/diagnose** — Upload leaf image for diagnosis\n\n### Authentication\nCurrently no authentication required for ML endpoints.\n\n### Response Format\nAll responses follow a standard envelope:\n```json\n{\"success\": true, \"message\": \"...\", \"timestamp\": \"...\", \"data\": {...}}\n```"
+      },
+      {
+        "name": "Error Handling",
+        "content": "Errors follow a consistent envelope:\n```json\n{\"success\": false, \"errorCode\": \"ERROR_CODE\", \"message\": \"...\", \"error\": \"...\", \"details\": {}}\n```\n\n| Code | HTTP Status | Description |\n|------|-------------|-------------|\n| `INVALID_FILE_TYPE` | 400 | Uploaded file is not an image |\n| `INTERNAL_SERVER_ERROR` | 500 | Unexpected inference error |"
+      }
+    ]
+  },
+  "tags": [
+    {
+      "name": "Plant Analyzer",
+      "description": "**AI-Powered Plant Classification and Disease Detection**\n\nMicroservice for plant species identification and leaf disease diagnosis using YOLO models.\n\n### Endpoints\n- **GET /v1** — Welcome endpoint\n- **GET /v1/health** — Service health check\n- **POST /v1/classify** — Upload a plant photo for species classification\n- **POST /v1/diagnose** — Upload a leaf photo for disease detection",
+      "x-apidog-group": "Plant Analyzer",
+      "x-apidog-folder": "Plant Analyzer"
+    }
+  ],
+  "paths": {
+    "/v1": {
+      "get": {
+        "summary": "Welcome endpoint",
+        "deprecated": false,
+        "description": "Returns a greeting message to confirm the ML service is running.",
+        "tags": [
+          "Plant Analyzer"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "x-apidog-ordering": 0,
+            "description": "Welcome message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelloResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "Welcome",
+                    "value": {
+                      "success": true,
+                      "message": "Hello There, I'm On the Line",
+                      "timestamp": "2025-06-01T12:00:00Z",
+                      "data": {}
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {}
+          },
+          "500": {
+            "x-apidog-ordering": 11,
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorResponse"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "x-apidog-folder": "Plant Analyzer",
+        "operationId": "helloWorld"
+      }
+    },
+    "/v1/health": {
+      "get": {
+        "summary": "Health check",
+        "deprecated": false,
+        "description": "Returns the service health status and whether ML models are loaded.",
+        "tags": [
+          "Plant Analyzer"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "x-apidog-ordering": 0,
+            "description": "Health check result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "Healthy",
+                    "value": {
+                      "success": true,
+                      "message": "Health check passed",
+                      "timestamp": "2025-06-01T12:00:00Z",
+                      "data": {
+                        "status": "healthy",
+                        "models_loaded": true
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {}
+          },
+          "500": {
+            "x-apidog-ordering": 11,
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorResponse"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "x-apidog-folder": "Plant Analyzer",
+        "operationId": "healthCheck"
+      }
+    },
+    "/v1/classify": {
+      "post": {
+        "summary": "Classify plant species",
+        "deprecated": false,
+        "description": "Upload a plant photo to identify its species using YOLO image classification. Returns top-5 predictions with confidence scores.",
+        "tags": [
+          "Plant Analyzer"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Plant image to classify"
+                  }
+                },
+                "required": [
+                  "image"
+                ]
+              }
+            }
+          },
+          "description": "Plant image file for species classification."
+        },
+        "responses": {
+          "200": {
+            "x-apidog-ordering": 0,
+            "description": "Classification result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassifyResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "Top-5 predictions",
+                    "value": {
+                      "success": true,
+                      "message": "Plant species classification completed successfully.",
+                      "timestamp": "2025-06-01T12:00:00Z",
+                      "data": [
+                        {
+                          "class_id": 0,
+                          "class_name": "Monstera Deliciosa",
+                          "confidence": 0.9623
+                        },
+                        {
+                          "class_id": 3,
+                          "class_name": "Ficus Lyrata",
+                          "confidence": 0.021
+                        },
+                        {
+                          "class_id": 7,
+                          "class_name": "Spathiphyllum",
+                          "confidence": 0.0089
+                        },
+                        {
+                          "class_id": 1,
+                          "class_name": "Sansevieria",
+                          "confidence": 0.0045
+                        },
+                        {
+                          "class_id": 5,
+                          "class_name": "Chlorophytum",
+                          "confidence": 0.0033
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "x-apidog-ordering": 3,
+            "description": "Invalid file type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidFileTypeError"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "500": {
+            "x-apidog-ordering": 11,
+            "description": "Inference error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorResponse"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "x-apidog-folder": "Plant Analyzer",
+        "operationId": "classifyPlant"
+      }
+    },
+    "/v1/diagnose": {
+      "post": {
+        "summary": "Diagnose plant disease",
+        "deprecated": false,
+        "description": "Upload a leaf image to detect diseases or nutritional deficiencies using YOLO object detection. Returns detections with bounding boxes.",
+        "tags": [
+          "Plant Analyzer"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Plant leaf image to diagnose"
+                  }
+                },
+                "required": [
+                  "image"
+                ]
+              }
+            }
+          },
+          "description": "Plant leaf image file for disease diagnosis."
+        },
+        "responses": {
+          "200": {
+            "x-apidog-ordering": 0,
+            "description": "Diagnosis result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnoseResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "Detected diseases",
+                    "value": {
+                      "success": true,
+                      "message": "Plant disease detection completed successfully.",
+                      "timestamp": "2025-06-01T12:01:00Z",
+                      "data": {
+                        "detections": [
+                          {
+                            "class": "Leaf Spot",
+                            "instances": [
+                              {
+                                "confidence": 0.87,
+                                "bbox": [
+                                  0.1,
+                                  0.2,
+                                  0.4,
+                                  0.5
+                                ]
+                              },
+                              {
+                                "confidence": 0.72,
+                                "bbox": [
+                                  0.5,
+                                  0.3,
+                                  0.8,
+                                  0.6
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "class": "Powdery Mildew",
+                            "instances": [
+                              {
+                                "confidence": 0.93,
+                                "bbox": [
+                                  0.2,
+                                  0.1,
+                                  0.6,
+                                  0.4
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "x-apidog-ordering": 3,
+            "description": "Invalid file type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidFileTypeError"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "500": {
+            "x-apidog-ordering": 11,
+            "description": "Inference error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorResponse"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "x-apidog-folder": "Plant Analyzer",
+        "operationId": "diagnosePlant"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Success": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "description": "Indicates if the request was successful"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable status message"
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "ISO 8601 timestamp",
+            "format": "date-time"
+          },
+          "data": {
+            "type": "object",
+            "description": "Response payload",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "timestamp",
+          "data"
+        ],
+        "x-apidog-folder": "Envelopes"
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": false,
+            "description": "Always false for error responses"
+          },
+          "errorCode": {
+            "type": "string",
+            "description": "Machine-readable error code"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error description"
+          },
+          "error": {
+            "type": "string",
+            "description": "HTTP status error phrase"
+          },
+          "details": {
+            "type": "object",
+            "description": "Field-level error details",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success",
+          "errorCode",
+          "message",
+          "error"
+        ],
+        "x-apidog-folder": "Envelopes"
+      },
+      "InvalidFileTypeError": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "errorCode": {
+                "type": "string",
+                "const": "INVALID_FILE_TYPE",
+                "x-apidog-mock": "INVALID_FILE_TYPE"
+              },
+              "message": {
+                "type": "string",
+                "const": "Uploaded file must be an image.",
+                "x-apidog-mock": "Uploaded file must be an image."
+              }
+            }
+          }
+        ],
+        "x-apidog-folder": "Errors"
+      },
+      "InternalServerErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "errorCode": {
+                "type": "string",
+                "const": "INTERNAL_SERVER_ERROR",
+                "x-apidog-mock": "INTERNAL_SERVER_ERROR"
+              },
+              "message": {
+                "type": "string",
+                "const": "An unexpected error occurred during model inference.",
+                "x-apidog-mock": "An unexpected error occurred during model inference."
+              }
+            }
+          }
+        ],
+        "x-apidog-folder": "Errors"
+      },
+      "ClassifyPrediction": {
+        "type": "object",
+        "properties": {
+          "class_id": {
+            "type": "integer",
+            "description": "YOLO class index",
+            "example": 0
+          },
+          "class_name": {
+            "type": "string",
+            "description": "Predicted species name",
+            "example": "Monstera Deliciosa"
+          },
+          "confidence": {
+            "type": "number",
+            "description": "Confidence score 0-1",
+            "example": 0.9623
+          }
+        },
+        "required": [
+          "class_id",
+          "class_name",
+          "confidence"
+        ],
+        "x-apidog-folder": "Models"
+      },
+      "ClassifyResponseData": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ClassifyPrediction"
+        },
+        "description": "Top-5 classification predictions",
+        "x-apidog-folder": "Models"
+      },
+      "ClassifyResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Success"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "const": "Plant species classification completed successfully.",
+                "x-apidog-mock": "Plant species classification completed successfully."
+              },
+              "data": {
+                "$ref": "#/components/schemas/ClassifyResponseData"
+              }
+            },
+            "required": [
+              "data"
+            ]
+          }
+        ],
+        "x-apidog-folder": "DTOs"
+      },
+      "DiagnoseInstance": {
+        "type": "object",
+        "properties": {
+          "confidence": {
+            "type": "number",
+            "description": "Detection confidence 0-1",
+            "example": 0.87
+          },
+          "bbox": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "description": "Coordinate"
+            },
+            "description": "Bounding box [x1, y1, x2, y2]",
+            "minItems": 4,
+            "maxItems": 4
+          }
+        },
+        "required": [
+          "confidence",
+          "bbox"
+        ],
+        "x-apidog-folder": "Models"
+      },
+      "DiagnoseDetection": {
+        "type": "object",
+        "properties": {
+          "class": {
+            "type": "string",
+            "description": "Detected disease or condition name",
+            "example": "Leaf Spot"
+          },
+          "instances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiagnoseInstance"
+            },
+            "description": "Detected instances with bounding boxes"
+          }
+        },
+        "required": [
+          "class",
+          "instances"
+        ],
+        "x-apidog-folder": "Models"
+      },
+      "DiagnoseResponseData": {
+        "type": "object",
+        "properties": {
+          "detections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiagnoseDetection"
+            },
+            "description": "Enriched disease detections"
+          }
+        },
+        "required": [
+          "detections"
+        ],
+        "x-apidog-folder": "Models"
+      },
+      "DiagnoseResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Success"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "const": "Plant disease detection completed successfully.",
+                "x-apidog-mock": "Plant disease detection completed successfully."
+              },
+              "data": {
+                "$ref": "#/components/schemas/DiagnoseResponseData"
+              }
+            },
+            "required": [
+              "data"
+            ]
+          }
+        ],
+        "x-apidog-folder": "DTOs"
+      },
+      "HealthData": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Service health status",
+            "example": "healthy"
+          },
+          "models_loaded": {
+            "type": "boolean",
+            "description": "Whether ML models are initialized"
+          }
+        },
+        "required": [
+          "status",
+          "models_loaded"
+        ],
+        "x-apidog-folder": "Models"
+      },
+      "HealthResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Success"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "const": "Health check passed",
+                "x-apidog-mock": "Health check passed"
+              },
+              "data": {
+                "$ref": "#/components/schemas/HealthData"
+              }
+            },
+            "required": [
+              "data"
+            ]
+          }
+        ],
+        "x-apidog-folder": "DTOs"
+      },
+      "HelloResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Success"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "const": "Hello There, I'm On the Line",
+                "x-apidog-mock": "Hello There, I'm On the Line"
+              }
+            }
+          }
+        ],
+        "x-apidog-folder": "DTOs"
+      }
+    },
+    "responses": {}
+  },
+  "security": [],
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "local"
+    }
+  ]
+}
