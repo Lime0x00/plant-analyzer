@@ -4,35 +4,18 @@ Internal microservice for plant classification and object detection using YOLO m
 
 ---
 
-## Running with Docker (Recommended)
+## Running
 
-### Development Mode with Hot Reload
-
-```bash
-# From the root directory, build and start
-docker compose -f docker-compose.yml -f docker-compose.dev.yml build plant-analyzer
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d plant-analyzer
-
-# View logs
-docker compose logs -f plant-analyzer
-
-# Stop
-docker compose stop plant-analyzer
-```
-
-The service will be available at http://localhost:5000 with hot-reload enabled.
-
-### Production Mode
+### Docker (Standalone)
 
 ```bash
-# Build optimized image
-docker compose -f docker-compose.yml -f docker-compose.prod.yml build plant-analyzer
-
-# Start
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d plant-analyzer
+docker build -t plant-analyzer .
+docker run -p 5000:5000 plant-analyzer
 ```
 
-The service will be available at http://localhost:5000.
+> The full stack (with backend, Redis, RabbitMQ, PostgreSQL) is available via Docker Compose in the [DEPI-Project](https://github.com/EssaMohy/DEPI-Project) parent repository.
+
+### Running Locally
 
 ---
 
